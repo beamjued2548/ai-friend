@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AI เพื่อนรับฟัง</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600&family=Kanit:wght@400;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #0d0f1a;
+  --surface: #161827;
+  --card: #1e2138;
+  --border: #2e3358;
+  --accent: #7c6bff;
+  --accent2: #ff6b9d;
+  --glow: rgba(124,107,255,0.25);
+  --text: #e8eaf6;
+  --muted: #8b90b8;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Sarabun', sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  overflow-x: hidden;
+}
+body::before {
+  content: '';
+  position: fixed;
+  top: -50%; left: -50%;
+  width: 200%; height: 200%;
+  background:
+    radial-gradient(ellipse at 20% 30%, rgba(124,107,255,0.08) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 70%, rgba(255,107,157,0.06) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(107,200,255,0.04) 0%, transparent 60%);
+  animation: bgShift 12s ease-in-out infinite alternate;
+  pointer-events: none;
+  z-index: 0;
+}
+@keyframes bgShift {
+  0%   { transform: translate(0,0) rotate(0deg); }
+  100% { transform: translate(2%,3%) rotate(3deg); }
+}
+.container { position: relative; z-index: 1; width: 100%; max-width: 620px; }
+.header { text-align: center; margin-bottom: 36px; animation: fadeDown 0.7s ease both; }
+@keyframes fadeDown {
+  from { opacity: 0; transform: translateY(-20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.avatar {
+  width: 72px; height: 72px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border-radius: 24px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 36px;
+  margin: 0 auto 16px;
+  box-shadow: 0 0 32px var(--glow);
+  animation: float 4s ease-in-out infinite;
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-6px); }
+}
+h1 {
+  font-family: 'Kanit', sans-serif;
+  font-size: 2rem; font-weight: 700;
+  background: linear-gradient(135deg, #fff 30%, var(--accent));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 8px;
+}
+.subtitle { color: var(--muted); font-size: 0.95rem; font-weight: 300; }
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 28px;
+  animation: fadeUp 0.7s 0.2s ease both;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.3);
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+label {
+  display: block; font-size: 0.85rem; color: var(--muted);
+  margin-bottom: 10px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase;
+}
+textarea {
+  width: 100%; background: var(--surface);
+  border: 1.5px solid var(--border); border-radius: 14px;
+  color: var(--text); font-family: 'Sarabun', sans-serif;
+  font-size: 1rem; line-height: 1.7; padding: 16px;
+  resize: none; height: 140px;
+  transition: border-color 0.2s, box-shadow 0.2s; outline: none;
+}
+textarea::placeholder { color: var(--muted); opacity: 0.6; }
+textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--glow); }
+.char-counter { text-align: right; font-size: 0.78rem; color: var(--muted); margin-top: 6px; }
+.tips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.tip {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 20px; padding: 6px 14px; font-size: 0.82rem;
+  color: var(--muted); cursor: pointer;
+  transition: border-color 0.2s, color 0.2s; white-space: nowrap;
+  font-family: 'Sarabun', sans-serif;
+}
+.tip:hover { border-color: var(--accent); color: var(--accent); }
+.btn {
+  width: 100%; margin-top: 16px; padding: 16px; border: none;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #fff; font-family: 'Kanit', sans-serif;
+  font-size: 1.1rem; font-weight: 600; cursor: pointer;
+  transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
+  box-shadow: 0 4px 20px rgba(124,107,255,0.35);
+}
+.btn:hover:not(:disabled) { opacity: 0.92; transform: translateY(-1px); box-shadow: 0 8px 28px rgba(124,107,255,0.45); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+.dots span {
+  display: inline-block; width: 6px; height: 6px;
+  background: #fff; border-radius: 50%; margin: 0 2px;
+  animation: bounce 1.2s infinite;
+}
+.dots span:nth-child(2) { animation-delay: 0.2s; }
+.dots span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes bounce {
+  0%, 80%, 100% { transform: translateY(0); opacity: 0.5; }
+  40%            { transform: translateY(-6px); opacity: 1; }
+}
+.response {
+  margin-top: 24px;
+  background: linear-gradient(135deg, rgba(124,107,255,0.08), rgba(255,107,157,0.06));
+  border: 1px solid rgba(124,107,255,0.25);
+  border-radius: 16px; padding: 20px 22px;
+  animation: fadeUp 0.5s ease both;
+}
+.response-label {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 0.8rem; color: var(--accent); font-weight: 600;
+  letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 12px;
+}
+.response-label::before {
+  content: ''; width: 6px; height: 6px;
+  background: var(--accent); border-radius: 50%;
+  box-shadow: 0 0 8px var(--accent); animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.4; }
+}
+.response-text { color: var(--text); line-height: 1.9; font-size: 1.05rem; white-space: pre-wrap; }
+.error { border-color: rgba(255,100,100,0.3); background: rgba(255,80,80,0.06); }
+.error .response-label { color: #ff7070; }
+.error .response-label::before { background: #ff7070; box-shadow: 0 0 8px #ff7070; }
+.footer {
+  text-align: center; margin-top: 24px; padding: 16px;
+  color: var(--muted); font-size: 0.82rem;
+  animation: fadeUp 0.7s 0.4s ease both;
+}
+.footer span { color: var(--accent); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="avatar">&#x1F916;</div>
+    <h1>AI เพื่อนรับฟัง</h1>
+    <p class="subtitle">พิมพ์เรื่องที่กังวล แล้วให้ AI ช่วยปลอบใจ</p>
+  </div>
+
+  <div class="card">
+    <label>วันนี้เป็นยังไงบ้าง?</label>
+    <textarea id="userInput" placeholder="เล่าให้ฟังได้นะ... เรื่องงาน เรื่องเรียน ความรัก หรืออะไรก็ได้เลย" maxlength="500"></textarea>
+    <div class="char-counter"><span id="charCount">0</span>/500</div>
+
+    <div class="tips">
+      <span class="tip" onclick="fillText('วันนี้เหนื่อยมากเลย ทำงานหนักมาทั้งวัน')">&#x1F629; เหนื่อยมาก</span>
+      <span class="tip" onclick="fillText('เครียดเรื่องเรียนมากเลย ไม่รู้จะไหวไหม')">&#x1F4DA; เครียดเรียน</span>
+      <span class="tip" onclick="fillText('รู้สึกเหงาและโดดเดี่ยวมากเลย')">&#x1F499; รู้สึกเหงา</span>
+      <span class="tip" onclick="fillText('ทะเลาะกับคนสำคัญแล้วรู้สึกแย่มาก')">&#x1F494; ปัญหาความสัมพันธ์</span>
+    </div>
+
+    <button class="btn" id="sendBtn" onclick="sendMessage()">ส่งให้ AI ฟัง &#x1F4AC;</button>
+
+    <div id="responseBox" style="display:none"></div>
+  </div>
+
+  <div class="footer">
+    สร้างโดย <span>ณัฐพล บ่อวารี</span> &nbsp;&#xB7;&nbsp; รหัสนักศึกษา <span>6630300301</span>
+  </div>
+</div>
+
+<script type="text/javascript">
+(function() {
+  var inp = document.getElementById('userInput');
+  var cnt = document.getElementById('charCount');
+  var btn = document.getElementById('sendBtn');
+  var box = document.getElementById('responseBox');
+
+  inp.addEventListener('input', function() {
+    cnt.textContent = inp.value.length;
+  });
+
+  inp.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  });
+
+  window.fillText = function(text) {
+    inp.value = text;
+    cnt.textContent = text.length;
+    inp.focus();
+  };
+
+  window.sendMessage = async function() {
+    var text = inp.value.trim();
+    if (!text) return;
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="dots"><span></span><span></span><span></span></span>';
+    box.style.display = 'none';
+
+    try {
+      var res = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "claude-sonnet-4-20250514",
+          max_tokens: 1000,
+          messages: [{
+            role: "user",
+            content: "คุณคือเพื่อนสนิทที่อบอุ่น คอยรับฟังและให้กำลังใจ ตอนนี้เพื่อนของคุณกำลังระบายว่า: \"" + text + "\" กรุณาตอบกลับสั้นๆ 2-3 ประโยค ด้วยน้ำเสียงที่อ่อนโยน เห็นอกเห็นใจ และให้กำลังใจ ใช้ภาษาไทยที่เป็นกันเอง"
+          }]
+        })
+      });
+
+      var data = await res.json();
+      var reply = data.content && data.content[0] && data.content[0].text;
+
+      if (reply) {
+        showReply(reply, false);
+      } else {
+        showReply("ขออภัยด้วยนะ มีบางอย่างผิดพลาด ลองใหม่อีกครั้งได้เลย", true);
+      }
+    } catch(err) {
+      showReply("เชื่อมต่อไม่ได้ในตอนนี้ แต่เราเป็นกำลังใจให้คุณเสมอนะ", true);
+    }
+
+    btn.disabled = false;
+    btn.innerHTML = "ส่งให้ AI ฟัง &#x1F4AC;";
+  };
+
+  function showReply(text, isErr) {
+    box.className = 'response' + (isErr ? ' error' : '');
+    box.innerHTML = '<div class="response-label">เพื่อน AI ตอบว่า</div><div class="response-text">' + text + '</div>';
+    box.style.display = 'block';
+    box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+})();
+</script>
+</body>
+</html>
