@@ -231,24 +231,16 @@ textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--glow);
     box.style.display = 'none';
 
     try {
-      var res = await fetch("https://api.anthropic.com/v1/messages", {
+      var res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          model: "claude-sonnet-4-20250514",
-          max_tokens: 1000,
-          messages: [{
-            role: "user",
-            content: "คุณคือเพื่อนสนิทที่อบอุ่น คอยรับฟังและให้กำลังใจ ตอนนี้เพื่อนของคุณกำลังระบายว่า: \"" + text + "\" กรุณาตอบกลับสั้นๆ 2-3 ประโยค ด้วยน้ำเสียงที่อ่อนโยน เห็นอกเห็นใจ และให้กำลังใจ ใช้ภาษาไทยที่เป็นกันเอง"
-          }]
-        })
+        body: JSON.stringify({ text: text })
       });
 
       var data = await res.json();
-      var reply = data.content && data.content[0] && data.content[0].text;
 
-      if (reply) {
-        showReply(reply, false);
+      if (data.reply) {
+        showReply(data.reply, false);
       } else {
         showReply("ขออภัยด้วยนะ มีบางอย่างผิดพลาด ลองใหม่อีกครั้งได้เลย", true);
       }
